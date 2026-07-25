@@ -8,6 +8,7 @@
 
 #include "ui/painter.h"
 
+#include <algorithm>
 #include <QtCore/QtMath> // M_PI
 
 namespace anim {
@@ -15,6 +16,7 @@ namespace {
 
 rpl::variable<bool> AnimationsDisabled = false;
 int SlowMultiplierMinusOne/* = 0*/;
+MotionStyle GlobalMotionStyle = MotionStyle::Default;
 
 } // namespace
 
@@ -127,6 +129,61 @@ transition easeOutQuint = [](const float64 &delta, const float64 &dt) {
 	Ensures(!std::isnan(result));
 	return result;
 };
+
+void SetMotionStyle(MotionStyle style) {
+	GlobalMotionStyle = style;
+}
+
+MotionStyle GetMotionStyle() {
+	return GlobalMotionStyle;
+}
+
+crl::time MotionDuration(crl::time duration) {
+	if (duration <= 0) {
+		return duration;
+	}
+	const auto scaled = [&](int numerator, int denominator) {
+		return std::max(
+			crl::time(1),
+			crl::time(duration * numerator / denominator));
+	};
+	switch (GlobalMotionStyle) {
+	case MotionStyle::Default:
+		return duration;
+	case MotionStyle::Quick:
+		return scaled(3, 4);
+	case MotionStyle::Smooth:
+		return scaled(11, 10);
+	case MotionStyle::Dynamic:
+		return scaled(19, 20);
+	case MotionStyle::Springy:
+		return scaled(5, 4);
+	}
+	Unexpected("MotionStyle value.");
+}
+
+transition MotionTransition(transition fallback) {
+	switch (GlobalMotionStyle) {
+	case MotionStyle::Default:
+		return fallback;
+	case MotionStyle::Quick:
+		return easeOutQuint;
+	case MotionStyle::Smooth:
+		return easeOutCubic;
+	case MotionStyle::Dynamic:
+		return easeOutCirc;
+	case MotionStyle::Springy:
+		return [](float64 delta, float64 dt) {
+			constexpr auto damping = 7.;
+			const auto settle = 1. - std::exp(-damping) * (1. + damping);
+			const auto progress = (1.
+				- std::exp(-damping * dt) * (1. + damping * dt))
+				/ settle;
+			return delta * std::clamp(progress, 0., 1.);
+		};
+	}
+	Unexpected("MotionStyle value.");
+}
 
 rpl::producer<bool> Disables() {
 	return AnimationsDisabled.value();
