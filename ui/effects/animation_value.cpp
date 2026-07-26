@@ -158,6 +158,8 @@ crl::time MotionDuration(crl::time duration) {
 		return scaled(19, 20);
 	case MotionStyle::Springy:
 		return scaled(5, 4);
+	case MotionStyle::LiquidBounce:
+		return scaled(7, 5);
 	}
 	Unexpected("MotionStyle value.");
 }
@@ -181,6 +183,8 @@ transition MotionTransition(transition fallback) {
 				/ settle;
 			return delta * std::clamp(progress, 0., 1.);
 		};
+	case MotionStyle::LiquidBounce:
+		return bumpy(1.12);
 	}
 	Unexpected("MotionStyle value.");
 }

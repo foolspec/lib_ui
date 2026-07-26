@@ -35,6 +35,7 @@ enum class MotionStyle : uchar {
 	Smooth,
 	Dynamic,
 	Springy,
+	LiquidBounce,
 };
 
 using transition = Fn<float64(float64 delta, float64 dt)>;
