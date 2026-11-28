@@ -29,6 +29,15 @@ enum class repeat : uchar {
 	once,
 };
 
+enum class MotionStyle : uchar {
+	Default,
+	Quick,
+	Smooth,
+	Dynamic,
+	Springy,
+	LiquidBounce,
+};
+
 using transition = Fn<float64(float64 delta, float64 dt)>;
 
 extern transition linear;
@@ -41,6 +50,11 @@ extern transition easeInCubic;
 extern transition easeOutCubic;
 extern transition easeInQuint;
 extern transition easeOutQuint;
+
+void SetMotionStyle(MotionStyle style);
+[[nodiscard]] MotionStyle GetMotionStyle();
+[[nodiscard]] crl::time MotionDuration(crl::time duration);
+[[nodiscard]] transition MotionTransition(transition fallback);
 
 inline transition bumpy(float64 bump) {
 	auto dt0 = (bump - sqrt(bump * (bump - 1.)));

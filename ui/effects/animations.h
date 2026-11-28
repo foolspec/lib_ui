@@ -412,6 +412,8 @@ inline void Simple::start(
 		float64 to,
 		crl::time duration,
 		anim::transition transition) {
+	duration = anim::MotionDuration(duration);
+	transition = anim::MotionTransition(std::move(transition));
 	prepare(from, duration);
 	setCallback(std::forward<Callback>(callback));
 	startPrepared(to, duration, transition);
@@ -423,6 +425,8 @@ inline void Simple::change(
 		anim::transition transition) {
 	Expects(_data != nullptr);
 
+	duration = anim::MotionDuration(duration);
+	transition = anim::MotionTransition(std::move(transition));
 	prepare(0. /* ignored */, duration);
 	startPrepared(to, duration, transition);
 }
